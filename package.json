@@ -1,0 +1,1 @@
+{"dependencies":{"@forge/api":"8.4.0"},"description":"Ticket Triage — a Rovo agent that triages messy Jira issues using linked Confluence pages, similar-issue precedent and Teamwork Graph.","main":"src/index.js","name":"ticket-triage","private":true,"scripts":{"lint":"forge lint"},"version":"1.0.0"}

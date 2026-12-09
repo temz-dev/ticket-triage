@@ -1,0 +1,72 @@
+modules:
+  rovo:agent:
+    - key: ticket-triage
+      name: Ticket Triage
+      description: Triages a messy Jira issue — suggests priority, labels and the right assignee from Teamwork Graph, and drafts a clean description.
+      prompt: resource:agent-prompt;prompt.md
+      conversationStarters:
+        - Triage this issue
+        - Who should take this issue?
+        - What similar issues looked like
+      actions:
+        - read-triage-context
+        - find-assignee-candidates
+        - find-similar-issues
+  action:
+    - key: read-triage-context
+      name: Read the issue and its linked pages
+      function: readTriageContext
+      actionVerb: GET
+      description: Reads one Jira work item (summary, description, status, priority, labels, assignee, reporter, components) and the body text of up to 3 Confluence pages linked from it. Use it first when triaging an issue.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: false
+          description: The Jira work item key, for example PROJ-123. Leave empty to use the work item open on screen.
+    - key: find-assignee-candidates
+      name: Suggest who should take the issue
+      function: findAssigneeCandidates
+      actionVerb: GET
+      description: Suggests who should take a Jira work item, from Teamwork Graph — team members and their open work in the same project, ranked by same-project work then fewest open items. Falls back to the project lead and reporter on a small or fresh site.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: false
+          description: The Jira work item key, for example PROJ-123. Leave empty to use the work item open on screen.
+    - key: find-similar-issues
+      name: Find similar past issues
+      function: findSimilarIssues
+      actionVerb: GET
+      description: Finds recent issues in the same project whose summaries match this issue's key words, with priority, labels, assignee and status. Use it to ground a priority or label suggestion in precedent.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: false
+          description: The Jira work item key, for example PROJ-123. Leave empty to use the work item open on screen.
+  function:
+    - key: readTriageContext
+      handler: index.readTriageContext
+    - key: findAssigneeCandidates
+      handler: index.findAssigneeCandidates
+    - key: findSimilarIssues
+      handler: index.findSimilarIssues
+resources:
+  - key: agent-prompt
+    path: prompts
+permissions:
+  scopes:
+    - read:jira-user
+    - read:jira-work
+    - read:confluence-content.all
+    - read:page:confluence
+    - read:graph:issue:jira
+    - read:graph:issue-status:jira
+    - read:graph:user:atlassian
+    - read:graph:team:atlassian
+app:
+  runtime:
+    name: nodejs24.x
+  id: ari:cloud:ecosystem::app/6da71223-39ae-4998-8173-297a03375cc7
